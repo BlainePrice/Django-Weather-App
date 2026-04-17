@@ -1,0 +1,22 @@
+{# partials/compass_svg.html — include with degrees variable #}
+<svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="36" cy="36" r="30" stroke="#4a90d9" stroke-width="1" opacity="0.4"/>
+  <circle cx="36" cy="36" r="2" fill="#4a90d9" opacity="0.5"/>
+
+  <!-- Cardinal labels -->
+  <text x="36" y="11" text-anchor="middle" fill="#4a90d9" font-size="8" font-family="DM Mono, monospace">N</text>
+  <text x="36" y="66" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8" font-family="DM Mono, monospace">S</text>
+  <text x="65" y="39" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8" font-family="DM Mono, monospace">E</text>
+  <text x="7"  y="39" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8" font-family="DM Mono, monospace">W</text>
+
+  <!-- Arrow rotated to wind direction (degrees = bearing, 0=N, 90=E, etc.) -->
+  <g transform="rotate({{ degrees }}, 36, 36)">
+    <!-- Arrowhead pointing toward the direction wind COMES FROM (meteorological convention) -->
+    <line x1="36" y1="36" x2="36" y2="13"
+          stroke="#4a90d9" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="36,9 32,18 40,18" fill="#4a90d9"/>
+    <!-- Tail nub -->
+    <line x1="36" y1="36" x2="36" y2="50"
+          stroke="rgba(74,144,217,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

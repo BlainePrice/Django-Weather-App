@@ -1,0 +1,231 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Django Weather App — Local Weather Data{% endblock %}</title>
+
+  <!-- SEO -->
+  <meta name="description" content="{% block meta_description %}Django weather app, local weather information{% endblock %}" />
+  <meta name="keywords" content="{% block meta_keywords %}Weather, Local Weather, Weather Information{% endblock %}" />
+  <meta name="author" content="Blaine Price" />
+
+  <!-- Theme style -->
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light/dark mode">
+  <span class="toggle-icon" id="toggleIcon">☀️</span>
+  <span id="toggleLabel">Light</span>
+</button>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="location">{{ context.latitude|floatformat:4 }}° N &nbsp;/&nbsp; {{ context.longitude|floatformat:4 }}° W | {{ city }}, {{ state }}</div>
+      <div class="temp-main">{{ context.temp_F }}°F</div>
+      <div class="feels">Feels like {{ context.feels_like_F }}°F</div>
+    </div>
+    <div class="obs-time">
+      Observed<br>
+      {# observation_time may be a datetime object or a pre-formatted string #}
+      {% if context.observation_time %}
+        {% with t=context.observation_time|date:"D, M j" %}
+          {% if t %}
+            {{ t }}<br>{{ context.observation_time|date:"g:i A" }}
+          {% else %}
+            {{ context.observation_time }}
+          {% endif %}
+        {% endwith %}
+      {% else %}
+        —
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Moon Phase Card -->
+    <div class="card">
+      <div class="card-label">Moon Phase</div>
+      <div class="moon-wrap">
+        <div class="moon-svg-wrap">
+          {% with phase=context.moon_phase %}
+          <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="moonClip">
+                <circle cx="36" cy="36" r="28"/>
+              </clipPath>
+            </defs>
+            <!-- Dark circle base -->
+            <circle cx="36" cy="36" r="28" fill="var(--moon-base)"/>
+            <!-- Lit portion per phase -->
+            <g clip-path="url(#moonClip)">
+              {% if phase == "New Moon" %}
+                <!-- All dark -->
+              {% elif phase == "Waxing Crescent" %}
+                <rect x="36" y="8" width="28" height="56" fill="#c9a84c" opacity="0.9"/>
+                <ellipse cx="26" cy="36" rx="14" ry="28" fill="var(--moon-base)"/>
+              {% elif phase == "First Quarter" %}
+                <rect x="36" y="8" width="28" height="56" fill="#c9a84c" opacity="0.9"/>
+              {% elif phase == "Waxing Gibbous" %}
+                <rect x="8" y="8" width="56" height="56" fill="#c9a84c" opacity="0.9"/>
+                <ellipse cx="42" cy="36" rx="14" ry="28" fill="var(--moon-base)"/>
+              {% elif phase == "Full Moon" %}
+                <circle cx="36" cy="36" r="28" fill="#c9a84c" opacity="0.9"/>
+              {% elif phase == "Waning Gibbous" %}
+                <rect x="8" y="8" width="56" height="56" fill="#c9a84c" opacity="0.9"/>
+                <ellipse cx="30" cy="36" rx="14" ry="28" fill="var(--moon-base)"/>
+              {% elif phase == "Last Quarter" %}
+                <rect x="8" y="8" width="28" height="56" fill="#c9a84c" opacity="0.9"/>
+              {% elif phase == "Waning Crescent" %}
+                <rect x="8" y="8" width="28" height="56" fill="#c9a84c" opacity="0.9"/>
+                <ellipse cx="46" cy="36" rx="14" ry="28" fill="var(--moon-base)"/>
+              {% endif %}
+            </g>
+            <circle cx="36" cy="36" r="28" fill="none" stroke="#c9a84c" stroke-width="1" opacity="0.35"/>
+          </svg>
+          {% endwith %}
+        </div>
+        <div class="moon-info">
+          <div class="moon-name">{{ context.moon_phase }}</div>
+          <div class="moon-times">
+            <span>Rise &nbsp;<strong>{{ context.moon_rise }}</strong></span>
+            <span>Set &nbsp;&nbsp;<strong>{{ context.moon_set }}</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compass Card -->
+    <div class="card">
+      <div class="card-label">Wind Direction</div>
+      <div class="compass-wrap">
+        <div class="compass-svg-wrap">
+          {% with dir=context.wind_direction %}
+          {% if dir == "N" %}{% with deg=0 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "NNE" %}{% with deg=22 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "NE" %}{% with deg=45 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "ENE" %}{% with deg=67 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "E" %}{% with deg=90 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "ESE" %}{% with deg=112 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "SE" %}{% with deg=135 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "SSE" %}{% with deg=157 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "S" %}{% with deg=180 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "SSW" %}{% with deg=202 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "SW" %}{% with deg=225 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "WSW" %}{% with deg=247 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "W" %}{% with deg=270 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "WNW" %}{% with deg=292 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "NW" %}{% with deg=315 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% elif dir == "NNW" %}{% with deg=337 %}
+          {% include "partials/compass_svg.html" with degrees=deg %}{% endwith %}
+          {% else %}
+            <!-- Fallback compass with no arrow -->
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <circle cx="36" cy="36" r="30" stroke="#4a90d9" stroke-width="1" opacity="0.4"/>
+              <text x="36" y="11" text-anchor="middle" fill="#4a90d9" font-size="8" opacity="0.7">N</text>
+              <text x="36" y="66" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">S</text>
+              <text x="65" y="39" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">E</text>
+              <text x="7" y="39" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">W</text>
+            </svg>
+          {% endif %}
+          {% endwith %}
+        </div>
+        <div class="wind-info">
+          <div class="wind-dir-label">{{ context.wind_direction }}</div>
+          <div class="wind-speed">{{ context.wind_speed_mph }} mph</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sun Card -->
+    <div class="card">
+      <div class="card-label">Sun</div>
+      <div class="sun-row">
+        <div class="sun-item">
+          <div class="sun-icon">🌅</div>
+          <div class="sun-val">{{ context.sun_rise }}</div>
+          <div class="sun-lbl">Sunrise</div>
+        </div>
+        <div class="sun-item">
+          <div class="sun-icon">🌇</div>
+          <div class="sun-val">{{ context.sun_set }}</div>
+          <div class="sun-lbl">Sunset</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Precip Card -->
+    <div class="card">
+      <div class="card-label">Precipitation</div>
+      <div class="sun-row">
+        <div class="sun-item">
+          <div class="sun-icon">🌧</div>
+          <div class="sun-val">{{ context.chance_of_rain }}%</div>
+          <div class="sun-lbl">Chance</div>
+        </div>
+        <div class="sun-item">
+          <div class="sun-icon">💧</div>
+          <div class="sun-val">{{ context.precipitation }}"</div>
+          <div class="sun-lbl">Inches</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="card grid-wide" style="padding: 0; overflow: hidden;">
+      <div class="stats-strip">
+        <div class="stat">
+          <div class="stat-val">{{ context.uvIndex }}</div>
+          <div class="stat-lbl">UV Index</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">{{ context.wind_speed_mph }}<span style="font-size:11px;color:var(--muted)"> mph</span></div>
+          <div class="stat-lbl">Wind</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">{{ context.feels_like_F }}°</div>
+          <div class="stat-lbl">Feels Like</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">{{ context.precipitation }}"</div>
+          <div class="stat-lbl">Precip</div>
+        </div>
+      </div>
+    </div>
+    <h1 class="error">{{ error }}</h1>
+  </div><!-- /grid -->
+</div><!-- /container -->
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('toggleIcon').textContent = isDark ? '🌙' : '☀️';
+    document.getElementById('toggleLabel').textContent = isDark ? 'Dark' : 'Light';
+  }
+</script>
+</body>
+</html>
